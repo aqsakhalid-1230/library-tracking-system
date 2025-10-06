@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+from celery.schedules import crontab
 
 load_dotenv()
 
@@ -85,6 +86,20 @@ AUTH_PASSWORD_VALIDATORS = [
     # Add more validators as needed
 ]
 
+CELERY_BEAT_SCHEDULE = {
+    'check-overdue-loans-daily': {
+        'task': 'library.tasks.check_overdue_loans',
+        'schedule': crontab(hour=0, minute=0)
+    }
+}
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'loggers': {'django.db.backends': {'handlers': ['console'], 'level': 'DEBUG'}},
+}
+
 # Internationalization
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'UTC'
@@ -102,7 +117,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.AllowAny',
-    ]
+    ],
+    'DEFAULT_PAGINATION_CLASS': 'library.pagination.DefaultPagination',
+    'PAGE_SIZE': 100
 }
 
 # Celery Configuration
